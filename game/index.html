@@ -199,18 +199,19 @@ function drawGround(){
   // fields in perspective
   const sorted=[...fields].sort((a,b)=>b.z-a.z);
   for(const f of sorted){
-    const p1=project(f.x-f.w/2,0,f.z), p2=project(f.x+f.w/2,0,f.z+f.l);
-    if(!p1||!p2) continue;
+    const c1=project(f.x-f.w/2,0,f.z), c2=project(f.x+f.w/2,0,f.z), c3=project(f.x+f.w/2,0,f.z+f.l), c4=project(f.x-f.w/2,0,f.z+f.l);
+    if(!c1||!c2||!c3||!c4) continue;
     ctx.fillStyle=`hsl(${f.hue} 42% ${f.light}%)`;
     ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p1.x, p2.y);
+    ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(c3.x, c3.y); ctx.lineTo(c4.x, c4.y);
     ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(60,90,40,0.35)'; ctx.lineWidth=1; ctx.stroke();
   }
   // river: a pale blue ribbon winding down the valley centre-left
   ctx.strokeStyle='#7fc4de'; ctx.lineCap='round';
-  for(let z=200; z<COURSE_END_Z; z+=220){
-    const a=project(-620+Math.sin(z*0.0016)*260, 0, z), b=project(-620+Math.sin((z+220)*0.0016)*260, 0, z+220);
-    if(a&&b){ ctx.lineWidth=Math.max(1, 90*a.s*0.12); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+  for(let z=200; z<COURSE_END_Z; z+=160){
+    const a=project(-620+Math.sin(z*0.0016)*260, 0, z), b=project(-620+Math.sin((z+160)*0.0016)*260, 0, z+160);
+    if(a&&b){ ctx.lineWidth=Math.max(1, 30*a.s*0.12); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
   }
 }
 function drawRunway(){
@@ -345,7 +346,7 @@ function drawHUD(){
   gauge(874, 684, 'HEADING', hdg, 'deg', 0, 360, hdg/360, v=>String(v).padStart(3,'0'));
   gauge(1058, 684, 'THROTTLE', Math.round(plane.throttle*100), '%', 0, 100, plane.throttle, v=>String(v));
   // artificial horizon, bottom left
-  const hx=96, hy=694, hr=62;
+  const hx=96, hy=678, hr=62;
   ctx.save();
   ctx.fillStyle='rgba(8,20,36,0.82)'; ctx.beginPath(); ctx.roundRect(hx-hr-10,hy-hr-10,hr*2+20,hr*2+20,12); ctx.fill();
   ctx.beginPath(); ctx.arc(hx,hy,hr,0,7); ctx.clip();
@@ -356,7 +357,7 @@ function drawHUD(){
   ctx.restore();
   ctx.strokeStyle='#ffd94d'; ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(hx-26,hy); ctx.lineTo(hx-8,hy); ctx.lineTo(hx,hy+8); ctx.lineTo(hx+8,hy); ctx.lineTo(hx+26,hy); ctx.stroke();
-  ctx.fillStyle='#9fe8bb'; ctx.font='bold 12px Verdana'; ctx.textAlign='center'; ctx.fillText('HORIZON', hx, hy+hr+26);
+  ctx.fillStyle='#9fe8bb'; ctx.font='bold 12px Verdana'; ctx.textAlign='center'; ctx.fillText('HORIZON', hx, hy+hr+24 > 792 ? hy-hr-16 : hy+hr+24);
   // vertical speed tape
   ctx.fillStyle='rgba(8,20,36,0.82)'; ctx.beginPath(); ctx.roundRect(786,586,74,184,10); ctx.fill();
   ctx.fillStyle='#9fe8bb'; ctx.font='bold 11px Verdana'; ctx.fillText('V/S', 823, 606);
